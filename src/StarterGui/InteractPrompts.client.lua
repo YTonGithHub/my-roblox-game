@@ -20,11 +20,18 @@ local function keyText(prompt)
 	return code.Name
 end
 
-ProximityPromptService.PromptShown:Connect(function(prompt, inputType)
-	if prompt.Style == Enum.ProximityPromptStyle.Default then
-		return -- leave prompts alone if you deliberately set Custom elsewhere
+-- Custom style hides Roblox's default prompt so only our button shows
+local function useCustomStyle(instance)
+	if instance:IsA("ProximityPrompt") then
+		instance.Style = Enum.ProximityPromptStyle.Custom
 	end
+end
+for _, instance in ipairs(workspace:GetDescendants()) do
+	useCustomStyle(instance)
+end
+workspace.DescendantAdded:Connect(useCustomStyle)
 
+ProximityPromptService.PromptShown:Connect(function(prompt, inputType)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "InteractPrompt"
 	gui.Adornee = prompt.Parent
